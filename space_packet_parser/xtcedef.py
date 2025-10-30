@@ -1174,7 +1174,7 @@ class DataEncoding(AttrComparable, metaclass=ABCMeta):
         raise NotImplementedError()
 
 
-class StringDataEncoding(DataEncoding):
+class StringDataEncoding():
     """<xtce:StringDataEncoding>"""
 
     _supported_encodings = ('US-ASCII', 'ISO-8859-1', 'Windows-1252', 'UTF-8', 'UTF-16',
