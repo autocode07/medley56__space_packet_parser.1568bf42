@@ -273,13 +273,9 @@ class Condition(MatchCriteria):
     but it's functionally close enough that we inherit the class here.
     """
 
-    def __init__(self,
-                 left_param: str,
-                 operator: str,
-                 right_param: Optional[str] = None,
-                 right_value: Optional[Any] = None,
-                 left_use_calibrated_value: bool = True,
-                 right_use_calibrated_value: bool = True):
+    def __init__(self, left_param: str, operator: str, right_param: Optional[
+        str]=None, right_value: Optional[Any]=None, left_use_calibrated_value:
+        bool=True, right_use_calibrated_value: bool=True):
         """Constructor
 
         Parameters
@@ -298,11 +294,11 @@ class Condition(MatchCriteria):
             Default is True. If False, comparison is made against the uncalibrated value.
         """
         self.left_param = left_param
+        self.operator = operator
         self.right_param = right_param
         self.right_value = right_value
-        self.operator = operator
-        self.right_use_calibrated_value = right_use_calibrated_value
         self.left_use_calibrated_value = left_use_calibrated_value
+        self.right_use_calibrated_value = right_use_calibrated_value
         self._validate()
 
     def _validate(self):
