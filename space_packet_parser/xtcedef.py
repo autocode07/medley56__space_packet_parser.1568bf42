@@ -521,9 +521,6 @@ class BooleanExpression(MatchCriteria):
             return False
 
         def _and(anded: Anded):
-            for condition in anded.conditions:
-                if condition.evaluate(parsed_data) is False:
-                    return False
             for ored in anded.ors:
                 if not _or(ored):
                     return False
