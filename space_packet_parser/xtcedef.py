@@ -97,21 +97,15 @@ class MatchCriteria(AttrComparable, metaclass=ABCMeta):
     Classes that inherit from this ABC include those that represent <xtce:Comparison>, <xtce:ComparisonList>,
     <xtce:BooleanExpression> (not supported), and <xtce:CustomAlgorithm> (not supported)
     """
-
-    # Valid operator representations in XML. Note: the XTCE spec only allows for &gt; style representations of < and >
-    #   Python's XML parser doesn't appear to support &eq; &ne; &le; or &ge;
-    # We have implemented support for bash-style comparisons just in case.
-    _valid_operators = {
-        "==": "__eq__", "eq": "__eq__",  # equal to
-        "!=": "__ne__", "neq": "__ne__",  # not equal to
-        "&lt;": "__lt__", "lt": "__lt__", "<": "__lt__",  # less than
-        "&gt;": "__gt__", "gt": "__gt__", ">": "__gt__",  # greater than
-        "&lt;=": "__le__", "leq": "__le__", "<=": "__le__",  # less than or equal to
-        "&gt;=": "__ge__", "geq": "__ge__", ">=": "__ge__",  # greater than or equal to
-    }
+    _valid_operators = {'==': '__eq__', 'eq': '__eq__', '!=': '__ne__',
+        'neq': '__ne__', '&lt;': '__lt__', 'lt': '__lt__', '<': '__lt__',
+        '&gt;': '__gt__', 'gt': '__gt__', '>': '__gt__', '&lt;=': '__le__',
+        'leq': '__le__', '<=': '__le__', '&gt;=': '__ge__', 'geq': '__ge__',
+        '>=': '__ge__'}
 
     @classmethod
-    def from_match_criteria_xml_element(cls, element: ElementTree.Element, ns: dict):
+    def from_match_criteria_xml_element(cls, element: ElementTree.Element,
+        ns: dict):
         """Abstract classmethod to create a match criteria object from an XML element.
 
         Parameters
@@ -125,9 +119,28 @@ class MatchCriteria(AttrComparable, metaclass=ABCMeta):
         -------
         : cls
         """
-        raise NotImplementedError()
+        # Check the tag name to determine which subclass to use
+        if element.tag == f"{{{ns.get('xtce', 'http://www.omg.org/space/xtce')}}}Comparison":
+            return Comparison.from_match_criteria_xml_element(element, ns)
+        elif element.tag == f"{{{ns.get('xtce', 'http://www.omg.org/space/xtce')}}}BooleanExpression":
+            return BooleanExpression.from_match_criteria_xml_element(element, ns)
+        elif element.tag == f"{{{ns.get('xtce', 'http://www.omg.org/space/xtce')}}}Condition":
+            return Condition.from_match_criteria_xml_element(element, ns)
+        else:
+            # Try to match based on content rather than tag
+            if 'value' in element.attrib and 'parameterRef' in element.attrib:
+                return Comparison.from_match_criteria_xml_element(element, ns)
+            elif element.find('xtce:ComparisonOperator', ns) is not None:
+                return Condition.from_match_criteria_xml_element(element, ns)
+            elif (element.find('xtce:Condition', ns) is not None or 
+                  element.find('xtce:ANDedConditions', ns) is not None or 
+                  element.find('xtce:ORedConditions', ns) is not None):
+                return BooleanExpression.from_match_criteria_xml_element(element, ns)
+            else:
+                raise NotImplementedError(f"Unsupported match criteria element: {element.tag}")
 
-    def evaluate(self, parsed_data: dict, current_parsed_value: Optional[Union[int, float]] = None) -> bool:
+    def evaluate(self, parsed_data: dict, current_parsed_value: Optional[
+        Union[int, float]]=None) ->bool:
         """Evaluate match criteria down to a boolean.
 
         Parameters
@@ -143,7 +156,7 @@ class MatchCriteria(AttrComparable, metaclass=ABCMeta):
         : bool
             Truthyness of this match criteria based on parsed_data values.
         """
-        raise NotImplementedError()
+        raise NotImplementedError("Subclasses must implement the evaluate method")
 
 
 class Comparison(MatchCriteria):
