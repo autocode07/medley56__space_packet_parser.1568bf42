@@ -149,43 +149,6 @@ class MatchCriteria(AttrComparable, metaclass=ABCMeta):
 class Comparison(MatchCriteria):
     """<xtce:Comparison>"""
 
-    def __init__(self, required_value: any, referenced_parameter: str,
-                 operator: str = "==", use_calibrated_value: bool = True):
-        """Constructor
-
-        Parameters
-        ----------
-        operator : str
-            String representation of the comparison operation. e.g. "<=" or "leq"
-        required_value : any
-            Value with which to compare the referenced parameter using the operator. This value is dynamically
-            coerced to the referenced parameter type during evaluation.
-        referenced_parameter : str
-            Name of the parameter to compare with the value.
-        use_calibrated_value : bool
-            Whether or not to calibrate the value before performing the comparison.
-        """
-        self.required_value = required_value
-        self.referenced_parameter = referenced_parameter
-        self.operator = operator
-        self.use_calibrated_value = use_calibrated_value
-        self._validate()
-
-    def __repr__(self):
-        return f"<{self.__class__.__name__} {self.referenced_parameter}{self.operator}{self.required_value}>"
-
-    def _validate(self):
-        """Validate state as logically consistent.
-
-        Returns
-        -------
-        None
-        """
-        if self.operator not in self._valid_operators:
-            raise ValueError(f"Unrecognized operator syntax {self.operator}. "
-                             f"Must be one of "
-                             f"{set(self._valid_operators.keys())}")
-
     @classmethod
     def from_match_criteria_xml_element(cls, element: ElementTree.Element, ns: dict) -> 'Comparison':
         """Create
@@ -213,6 +176,40 @@ class Comparison(MatchCriteria):
             operator = element.attrib['comparisonOperator']
 
         return cls(value, parameter_name, operator=operator, use_calibrated_value=use_calibrated_value)
+
+    def __init__(self, required_value: any, referenced_parameter: str,
+                 operator: str = "==", use_calibrated_value: bool = True):
+        """Constructor
+
+        Parameters
+        ----------
+        operator : str
+            String representation of the comparison operation. e.g. "<=" or "leq"
+        required_value : any
+            Value with which to compare the referenced parameter using the operator. This value is dynamically
+            coerced to the referenced parameter type during evaluation.
+        referenced_parameter : str
+            Name of the parameter to compare with the value.
+        use_calibrated_value : bool
+            Whether or not to calibrate the value before performing the comparison.
+        """
+        self.required_value = required_value
+        self.referenced_parameter = referenced_parameter
+        self.operator = operator
+        self.use_calibrated_value = use_calibrated_value
+        self._validate()
+
+    def _validate(self):
+        """Validate state as logically consistent.
+
+        Returns
+        -------
+        None
+        """
+        if self.operator not in self._valid_operators:
+            raise ValueError(f"Unrecognized operator syntax {self.operator}. "
+                             f"Must be one of "
+                             f"{set(self._valid_operators.keys())}")
 
     def evaluate(self, parsed_data: dict, current_parsed_value: Optional[Union[int, float]] = None) -> bool:
         """Evaluate comparison down to a boolean. If the parameter to compare is not present in the parsed_data dict,
@@ -265,6 +262,9 @@ class Comparison(MatchCriteria):
 
         # x.__le__(y) style call
         return getattr(parsed_value, operator)(required_value)
+
+    def __repr__(self):
+        return f"<{self.__class__.__name__} {self.referenced_parameter}{self.operator}{self.required_value}>"
 
 
 class Condition(MatchCriteria):
