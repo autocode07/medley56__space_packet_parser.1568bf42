@@ -2218,7 +2218,8 @@ class TimeParameterType(ParameterType, metaclass=ABCMeta):
         return None
 
     @staticmethod
-    def get_offset_from(parameter_type_element: ElementTree.Element, ns: dict) -> Union[str, None]:
+    def get_offset_from(parameter_type_element: ElementTree.Element, ns: dict
+        ) ->Union[str, None]:
         """Finds the parameter referenced in OffsetFrom in a parameter type element and returns the name of the
         referenced parameter (which must be of type TimeParameterType).
         See section 4.3.2.4.9 of CCSDS 660.1-G-1
@@ -2237,7 +2238,7 @@ class TimeParameterType(ParameterType, metaclass=ABCMeta):
         """
         offset_from_element = parameter_type_element.find('xtce:ReferenceTime/xtce:OffsetFrom', ns)
         if offset_from_element is not None:
-            return offset_from_element.attrib['parameterRef']
+            return offset_from_element.attrib.get('parameterRef')
         return None
 
 
