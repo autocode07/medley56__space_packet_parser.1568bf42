@@ -469,7 +469,7 @@ class BooleanExpression(MatchCriteria):
             anded_ors = [_parse_ored(anded_or) for anded_or in anded_el.findall('xtce:ORedConditions', ns)]
             return Anded(conditions, anded_ors)
 
-        def _parse_ored(ored_el: ElementTree.Element) -> Ored:
+        def _parse_ored(ored_el: ElementTree.Element) ->Ored:
             """Create an Ored object from an xtce:ARedConditions element
 
             Parameters
