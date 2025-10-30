@@ -273,108 +273,6 @@ class Condition(MatchCriteria):
     but it's functionally close enough that we inherit the class here.
     """
 
-    def __init__(self,
-                 left_param: str,
-                 operator: str,
-                 right_param: Optional[str] = None,
-                 right_value: Optional[Any] = None,
-                 left_use_calibrated_value: bool = True,
-                 right_use_calibrated_value: bool = True):
-        """Constructor
-
-        Parameters
-        ----------
-        left_param : str
-            Parameter name on the LH side of the comparison
-        operator : str
-            Member of MatchCriteria._valid_operators.
-        right_param : Optional[str]
-            Parameter name on the RH side of the comparison.
-        right_value: Optional[Any]
-            Used in case of comparison with a fixed xtce:Value on the RH side.
-        left_use_calibrated_value : bool, Optional
-            Default is True. If False, comparison is made against the uncalibrated value.
-        right_use_calibrated_value: bool, Optional
-            Default is True. If False, comparison is made against the uncalibrated value.
-        """
-        self.left_param = left_param
-        self.right_param = right_param
-        self.right_value = right_value
-        self.operator = operator
-        self.right_use_calibrated_value = right_use_calibrated_value
-        self.left_use_calibrated_value = left_use_calibrated_value
-        self._validate()
-
-    def _validate(self):
-        """Check that the instantiated object actually makes logical sense.
-
-        Returns
-        -------
-        None
-        """
-        if self.operator not in self._valid_operators:
-            raise ValueError(f"Unrecognized operator syntax {self.operator}. "
-                             f"Must be one of "
-                             f"{set(self._valid_operators.keys())}")
-        if self.right_param and self.right_value:
-            raise ComparisonError(f"Received both a right_value and a right_param reference to Condition {self}.")
-        if self.right_value and self.right_use_calibrated_value:
-            raise ComparisonError(f"Unable to use calibrated form of a fixed value in Condition {self}.")
-
-    @staticmethod
-    def _parse_parameter_instance_ref(element: ElementTree.Element):
-        """Parse an xtce:ParameterInstanceRef element
-
-        Parameters
-        ----------
-        element: ElementTree.Element
-            xtce:ParameterInstanceRef element
-
-        Returns
-        -------
-        parameter_name: str
-            Name of referenced parameter
-        use_calibrated_value: bool
-            Whether to use the calibrated form of the referenced parameter
-        """
-        parameter_name = element.attrib['parameterRef']
-        use_calibrated_value = True  # Default
-        if 'useCalibratedValue' in element.attrib:
-            use_calibrated_value = element.attrib['useCalibratedValue'].lower() == 'true'
-        return parameter_name, use_calibrated_value
-
-    @classmethod
-    def from_match_criteria_xml_element(cls, element: ElementTree.Element, ns: dict):
-        """Classmethod to create a Condition object from an XML element.
-
-        Parameters
-        ----------
-        element : ElementTree.Element
-            XML element
-        ns : dict
-            XML namespace dict
-
-        Returns
-        -------
-        : cls
-        """
-        operator = element.find('xtce:ComparisonOperator', ns).text
-        params = element.findall('xtce:ParameterInstanceRef', ns)
-        if len(params) == 1:
-            left_param, use_calibrated_value = cls._parse_parameter_instance_ref(params[0])
-            right_value = element.find('xtce:Value', ns).text
-            return cls(left_param, operator, right_value=right_value,
-                       left_use_calibrated_value=use_calibrated_value,
-                       right_use_calibrated_value=False)
-        if len(params) == 2:
-            left_param, left_use_calibrated_value = cls._parse_parameter_instance_ref(params[0])
-            right_param, right_use_calibrated_value = cls._parse_parameter_instance_ref(params[1])
-            return cls(left_param, operator, right_param=right_param,
-                       left_use_calibrated_value=left_use_calibrated_value,
-                       right_use_calibrated_value=right_use_calibrated_value)
-        raise ValueError(f'Failed to parse a Condition element {element}. '
-                         'See 3.4.3.4.2 of XTCE Green Book CCSDS 660.1-G-2')
-
     def evaluate(self, parsed_data: dict, current_parsed_value: Optional[Union[int, float]] = None) -> bool:
         """Evaluate match criteria down to a boolean.
 
@@ -424,6 +322,108 @@ class Condition(MatchCriteria):
 
         # x.__le__(y) style call
         return getattr(left_value, operator)(right_value)
+
+    @staticmethod
+    def _parse_parameter_instance_ref(element: ElementTree.Element):
+        """Parse an xtce:ParameterInstanceRef element
+
+        Parameters
+        ----------
+        element: ElementTree.Element
+            xtce:ParameterInstanceRef element
+
+        Returns
+        -------
+        parameter_name: str
+            Name of referenced parameter
+        use_calibrated_value: bool
+            Whether to use the calibrated form of the referenced parameter
+        """
+        parameter_name = element.attrib['parameterRef']
+        use_calibrated_value = True  # Default
+        if 'useCalibratedValue' in element.attrib:
+            use_calibrated_value = element.attrib['useCalibratedValue'].lower() == 'true'
+        return parameter_name, use_calibrated_value
+
+    def __init__(self,
+                 left_param: str,
+                 operator: str,
+                 right_param: Optional[str] = None,
+                 right_value: Optional[Any] = None,
+                 left_use_calibrated_value: bool = True,
+                 right_use_calibrated_value: bool = True):
+        """Constructor
+
+        Parameters
+        ----------
+        left_param : str
+            Parameter name on the LH side of the comparison
+        operator : str
+            Member of MatchCriteria._valid_operators.
+        right_param : Optional[str]
+            Parameter name on the RH side of the comparison.
+        right_value: Optional[Any]
+            Used in case of comparison with a fixed xtce:Value on the RH side.
+        left_use_calibrated_value : bool, Optional
+            Default is True. If False, comparison is made against the uncalibrated value.
+        right_use_calibrated_value: bool, Optional
+            Default is True. If False, comparison is made against the uncalibrated value.
+        """
+        self.left_param = left_param
+        self.right_param = right_param
+        self.right_value = right_value
+        self.operator = operator
+        self.right_use_calibrated_value = right_use_calibrated_value
+        self.left_use_calibrated_value = left_use_calibrated_value
+        self._validate()
+
+    def _validate(self):
+        """Check that the instantiated object actually makes logical sense.
+
+        Returns
+        -------
+        None
+        """
+        if self.operator not in self._valid_operators:
+            raise ValueError(f"Unrecognized operator syntax {self.operator}. "
+                             f"Must be one of "
+                             f"{set(self._valid_operators.keys())}")
+        if self.right_param and self.right_value:
+            raise ComparisonError(f"Received both a right_value and a right_param reference to Condition {self}.")
+        if self.right_value and self.right_use_calibrated_value:
+            raise ComparisonError(f"Unable to use calibrated form of a fixed value in Condition {self}.")
+
+    @classmethod
+    def from_match_criteria_xml_element(cls, element: ElementTree.Element, ns: dict):
+        """Classmethod to create a Condition object from an XML element.
+
+        Parameters
+        ----------
+        element : ElementTree.Element
+            XML element
+        ns : dict
+            XML namespace dict
+
+        Returns
+        -------
+        : cls
+        """
+        operator = element.find('xtce:ComparisonOperator', ns).text
+        params = element.findall('xtce:ParameterInstanceRef', ns)
+        if len(params) == 1:
+            left_param, use_calibrated_value = cls._parse_parameter_instance_ref(params[0])
+            right_value = element.find('xtce:Value', ns).text
+            return cls(left_param, operator, right_value=right_value,
+                       left_use_calibrated_value=use_calibrated_value,
+                       right_use_calibrated_value=False)
+        if len(params) == 2:
+            left_param, left_use_calibrated_value = cls._parse_parameter_instance_ref(params[0])
+            right_param, right_use_calibrated_value = cls._parse_parameter_instance_ref(params[1])
+            return cls(left_param, operator, right_param=right_param,
+                       left_use_calibrated_value=left_use_calibrated_value,
+                       right_use_calibrated_value=right_use_calibrated_value)
+        raise ValueError(f'Failed to parse a Condition element {element}. '
+                         'See 3.4.3.4.2 of XTCE Green Book CCSDS 660.1-G-2')
 
 
 Anded = namedtuple('Anded', ['conditions', 'ors'])
