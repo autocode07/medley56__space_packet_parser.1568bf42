@@ -1067,8 +1067,8 @@ class DataEncoding(AttrComparable, metaclass=ABCMeta):
         return None
 
     @staticmethod
-    def get_context_calibrators(
-            data_encoding_element: ElementTree.Element, ns: dict) -> Union[List[ContextCalibrator], None]:
+    def get_context_calibrators(data_encoding_element: ElementTree.Element, ns:
+        dict) ->Union[List[ContextCalibrator], None]:
         """Get the context default_calibrator(s) for the data encoding element
 
         Parameters
@@ -1083,11 +1083,10 @@ class DataEncoding(AttrComparable, metaclass=ABCMeta):
         : Union[List[ContextCalibrator], None]
             List of ContextCalibrator objects or None if there are no context calibrators
         """
-        if data_encoding_element.find('xtce:ContextCalibratorList', ns):
-            context_calibrators_elements = data_encoding_element.findall(
-                'xtce:ContextCalibratorList/xtce:ContextCalibrator', ns)
-            return [ContextCalibrator.from_context_calibrator_xml_element(el, ns)
-                    for el in context_calibrators_elements]
+        context_calibrator_elements = data_encoding_element.findall('xtce:ContextCalibratorList/xtce:ContextCalibrator', ns)
+        if context_calibrator_elements:
+            return [ContextCalibrator.from_context_calibrator_xml_element(element, ns) 
+                    for element in context_calibrator_elements]
         return None
 
     @staticmethod
