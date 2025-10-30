@@ -2391,9 +2391,7 @@ class XtcePacketDefinition:
     def _populate_sequence_container_cache(self):
         """Force populating sequence_container_cache by parsing all SequenceContainers"""
         for sequence_container in self.container_set.iterfind('xtce:SequenceContainer', self.ns):
-            self._sequence_container_cache[
-                sequence_container.attrib['name']
-            ] = self.parse_sequence_container_contents(sequence_container)
+            pass
 
         # Back-populate the list of inheritors for each container
         for name, sc in self._sequence_container_cache.items():
