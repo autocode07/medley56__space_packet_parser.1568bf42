@@ -1340,7 +1340,7 @@ class StringDataEncoding(DataEncoding):
         parsed_value = packet_data.read_as_bytes(nbits)
         if self.termination_character is not None:
             # We need to skip over the termination character if there was one
-            packet_data.pos += len(self.termination_character) * 8
+            packet_data.pos += 8 * len(self.termination_character)
         return parsed_value.decode(self.encoding), None
 
     @classmethod
