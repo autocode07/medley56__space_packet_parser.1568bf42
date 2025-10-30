@@ -430,7 +430,7 @@ Anded = namedtuple('Anded', ['conditions', 'ors'])
 Ored = namedtuple('Ored', ['conditions', 'ands'])
 
 
-class BooleanExpression(MatchCriteria):
+class BooleanExpression():
     """<xtce:BooleanExpression>"""
 
     def __init__(self, expression: Union[Condition, Anded, Ored]):
