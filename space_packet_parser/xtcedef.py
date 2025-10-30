@@ -2429,59 +2429,7 @@ class XtcePacketDefinition:
         container_contents = sequence_container.find('xtce:EntryList', self.ns).findall('*', self.ns)
 
         for entry in container_contents:
-            if entry.tag == '{{{xtce}}}ParameterRefEntry'.format(**self.ns):  # pylint: disable=consider-using-f-string
-                parameter_name = entry.attrib['parameterRef']
-
-                # If we've already parsed this parameter in a different container
-                if parameter_name in self._parameter_cache:
-                    entry_list.append(self._parameter_cache[parameter_name])
-                else:
-                    parameter_element = self._find_parameter(parameter_name)
-                    parameter_type_name = parameter_element.attrib['parameterTypeRef']
-
-                    # If we've already parsed this parameter type for a different parameter
-                    if parameter_type_name in self._parameter_type_cache:
-                        parameter_type_object = self._parameter_type_cache[parameter_type_name]
-                    else:
-                        parameter_type_element = self._find_parameter_type(parameter_type_name)
-                        try:
-                            parameter_type_class = self.type_tag_to_object[parameter_type_element.tag]
-                        except KeyError as e:
-                            if (
-                                    "ArrayParameterType" in parameter_type_element.tag or
-                                    "AggregateParameterType" in parameter_type_element.tag
-                            ):
-                                raise NotImplementedError(f"Unsupported parameter type {parameter_type_element.tag}. "
-                                                          "Supporting this parameter type is in the roadmap but has "
-                                                          "not yet been implemented.") from e
-                            raise InvalidParameterTypeError(f"Invalid parameter type {parameter_type_element.tag}. "
-                                                            "If you believe this is a valid XTCE parameter type, "
-                                                            "please open a feature request as a Github issue with a "
-                                                            "reference to the XTCE element description for the "
-                                                            "parameter type element.") from e
-                        parameter_type_object = parameter_type_class.from_parameter_type_xml_element(
-                            parameter_type_element, self.ns)
-                        self._parameter_type_cache[parameter_type_name] = parameter_type_object  # Add to cache
-
-                    parameter_short_description = parameter_element.attrib['shortDescription'] if (
-                        'shortDescription' in parameter_element.attrib
-                    ) else None
-                    parameter_long_description = parameter_element.find('xtce:LongDescription', self.ns).text if (
-                        parameter_element.find('xtce:LongDescription', self.ns) is not None
-                    ) else None
-
-                    parameter_object = Parameter(
-                        name=parameter_name,
-                        parameter_type=parameter_type_object,
-                        short_description=parameter_short_description,
-                        long_description=parameter_long_description
-                    )
-                    entry_list.append(parameter_object)
-                    self._parameter_cache[parameter_name] = parameter_object  # Add to cache
-            elif entry.tag == '{{{xtce}}}ContainerRefEntry'.format(  # pylint: disable=consider-using-f-string
-                    **self.ns):
-                nested_container = self._find_container(name=entry.attrib['containerRef'])
-                entry_list.append(self.parse_sequence_container_contents(nested_container))
+            pass
 
         short_description = sequence_container.attrib['shortDescription'] if (
             'shortDescription' in sequence_container.attrib
