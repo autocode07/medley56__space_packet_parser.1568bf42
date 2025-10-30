@@ -437,6 +437,7 @@ class BooleanExpression(MatchCriteria):
         self.expression = expression
 
     @classmethod
+    @classmethod
     def from_match_criteria_xml_element(cls, element: ElementTree.Element, ns: dict) -> 'BooleanExpression':
         """Abstract classmethod to create a match criteria object from an XML element.
 
@@ -451,7 +452,6 @@ class BooleanExpression(MatchCriteria):
         -------
         : BooleanExpression
         """
-
         def _parse_anded(anded_el: ElementTree.Element) -> Anded:
             """Create an Anded object from an xtce:ANDedConditions element
 
@@ -470,7 +470,7 @@ class BooleanExpression(MatchCriteria):
             return Anded(conditions, anded_ors)
 
         def _parse_ored(ored_el: ElementTree.Element) -> Ored:
-            """Create an Ored object from an xtce:ARedConditions element
+            """Create an Ored object from an xtce:ORedConditions element
 
             Parameters
             ----------
