@@ -1919,7 +1919,8 @@ class FloatParameterType(ParameterType):
 class EnumeratedParameterType(ParameterType):
     """<xtce:EnumeratedParameterType>"""
 
-    def __init__(self, name: str, encoding: DataEncoding, enumeration: dict, unit: Union[str, None] = None):
+    def __init__(self, name: str, encoding: DataEncoding, enumeration: dict,
+        unit: Union[str, None]=None):
         """Constructor
 
         Parameters
