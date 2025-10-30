@@ -1980,8 +1980,6 @@ class EnumeratedParameterType(ParameterType):
         : dict
         """
         enumeration_list = element.find('xtce:EnumerationList', ns)
-        if enumeration_list is None:
-            raise ValueError("An EnumeratedParameterType must contain an EnumerationList.")
 
         return {
             int(el.attrib['value']): el.attrib['label']
